@@ -37,7 +37,7 @@ const activity = [
   ['Primary Focus', 'Java Full Stack Development'],
   ['Backend', 'Java, Spring Boot and REST APIs'],
   ['Database', 'MySQL and JDBC'],
-  ['Frontend', 'React, JavaScript, HTML and CSS'],
+  ['Frontend', 'JavaScript, HTML and CSS'],
   ['Tools', 'Git, GitHub and Maven'],
   ['Availability', 'Open to Java Developer Internships', true]
 ];
@@ -53,7 +53,6 @@ const skillDetails = {
   'HTML': 'Markup language used to structure web pages.',
   'CSS': 'Stylesheet language used to build responsive web layouts.',
   'JavaScript': 'Programming language used to add client-side interactions.',
-  'React': 'JavaScript library used to build component-based user interfaces.',
   'MySQL': 'Relational database used to store, manage and query application data.',
   'Git': 'Version control system used to track code changes.',
   'GitHub': 'Platform used to host repositories and collaborate on software.',
@@ -62,7 +61,7 @@ const skillDetails = {
 };
 const skillGroups = {
   backend: ['Java', 'Spring Boot', 'Spring Security', 'JDBC'],
-  frontend: ['HTML', 'CSS', 'JavaScript', 'React'],
+  frontend: ['HTML', 'CSS', 'JavaScript'],
   database: ['MySQL'],
   tools: ['Git', 'GitHub', 'Maven', 'VS Code']
 };
@@ -91,23 +90,32 @@ const leadership = [
 ];
 function overviewHTML() {
   const roles = leadership.map(([role, org, when]) =>
-    `<article class="pcard"><h3>${esc(role)}</h3><p>${esc(org)}${when ? '<br>' + esc(when) : ''}</p></article>`).join('');
+    `<li><h3>${esc(role)}</h3><p>${esc(org)}${when ? ' · ' + esc(when) : ''}</p></li>`).join('');
   const certs = journey.filter(c => c.tag === 'certification').map(c => {
     const info = Object.fromEntries(c.more);
     const done = info.completed || info.issued || c.date;
-    return `<article class="pcard cert"><h3>${esc(c.title)}</h3><p>${esc(info.provider)}<br>Completed: ${esc(done)}</p>` +
+    return `<article class="cert"><div><h3>${esc(c.title)}</h3><p>${esc(info.provider)}<br>Completed: ${esc(done)}</p></div>` +
       c.proofs.map(p => `<button class="proof-open" type="button" data-proof="${esc(p.file)}" data-proof-type="${esc(p.type)}" data-proof-title="${esc(p.label)}">View certificate</button>`).join('') + '</article>';
   }).join('');
-  return `<h2 class="shead">Leadership and activities</h2><div class="pgrid">${roles}</div>` +
-    `<h2 class="shead tag-certification">Certifications</h2><div class="pgrid">${certs}</div><h2 class="shead">Timeline</h2>`;
+  const tabs = [['lead', 'Leadership'], ['cert', 'Certifications'], ['log', 'Timeline']].map(([id, label], i) =>
+    `<button type="button" data-xtab="${id}" aria-pressed="${!i}">${label}</button>`).join('');
+  return `<div class="xtabs tag-certification">${tabs}</div><ol class="rail" data-xpanel="lead">${roles}</ol><div class="certs" data-xpanel="cert" hidden>${certs}</div>`;
 }
+function showTab(id) {
+  document.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.xtab === id)));
+  document.querySelectorAll('[data-xpanel]').forEach(p => { p.hidden = p.dataset.xpanel !== id; });
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-xtab]');
+  if (tab) showTab(tab.dataset.xtab);
+});
 function projectHTML() {
-  return `<article class="pcard project"><h2>SkillSwap Campus Connect</h2><p class="meta">Solo full-stack project</p>
-<h3>Problem and purpose</h3><p>Students may want to learn what a classmate can teach. SkillSwap lets them find each other on campus and exchange skills without money.</p>
-<h3>My contribution</h3><p>I built it on my own: a layered Spring Boot backend, REST APIs, MySQL persistence through JDBC, and the web pages that use them.</p>
-<h3>What it does</h3><ul><li>Registration and login, secured with Spring Security and JWT</li><li>Student profiles with skill discovery</li><li>Sending and managing skill-swap requests</li></ul>
-<ul class="chips">${['Java','Spring Boot','Spring Security','JWT','REST APIs','JDBC','MySQL','HTML','CSS','JavaScript','Maven'].map(t => `<li>${t}</li>`).join('')}</ul>
-<div class="plinks"><a href="https://github.com/Nidhi194/SkillSwap-CampusConnect" target="_blank" rel="noopener">GitHub repository ↗</a><a href="https://github.com/Nidhi-Nikam/SkillSwap-CampusConnect-v2" target="_blank" rel="noopener">Version 2 repository ↗</a></div></article>`;
+  return `<article class="pcard project"><header><div><h2>SkillSwap Campus Connect</h2><p class="meta">Solo full-stack project</p></div>
+<div class="plinks"><a href="https://github.com/Nidhi-Nikam/SkillSwap-CampusConnect-v2" target="_blank" rel="noopener">GitHub repository ↗</a></div></header>
+<div class="cols"><div><h3>Purpose</h3><p>Helps campus students find each other and exchange skills without money.</p></div>
+<div><h3>My contribution</h3><p>Built solo: layered Spring Boot backend, REST APIs, MySQL via JDBC and web pages.</p></div>
+<div><h3>Features</h3><p>JWT login with Spring Security, profiles, skill discovery, swap requests.</p></div></div>
+<ul class="chips">${['Java','Spring Boot','Spring Security','JWT','REST APIs','JDBC','MySQL','HTML','CSS','JavaScript','Maven'].map(t => `<li>${t}</li>`).join('')}</ul></article>`;
 }
 function gitHTML() {
   let lastYear = '';
@@ -126,7 +134,7 @@ function gitHTML() {
       (c.proofs ? `<div class="proof-actions">${c.proofs.map(proof => `<button class="proof-open" type="button" data-proof="${esc(proof.file)}" data-proof-type="${esc(proof.type)}" data-proof-title="${esc(proof.label)}">${esc(proof.label)} ↗</button>`).join('')}</div>` : '') +
       `</div></div></div></div>`;
   }).join('');
-  return overviewHTML() + '<div class="git">' + items + '</div>';
+  return overviewHTML() + '<div class="git" data-xpanel="log" hidden>' + items + '</div>';
 }
 function monitorHTML() {
   const categories = ['learning', 'exploring', 'practicing', 'academic', 'specialization', 'availability'];
@@ -138,7 +146,7 @@ const faqItems = [
   ['What are you studying?', 'I am pursuing B.E. in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
   ['What developer role are you targeting?', 'Java Full Stack Developer internships, with strong interest in backend development.'],
   ['Which Java technologies are you working with?', 'Java, Spring Boot, Spring Security, JDBC and Maven.'],
-  ['What frontend technologies do you know?', 'HTML, CSS, JavaScript and React.'],
+  ['What frontend technologies do you know?', 'HTML, CSS and JavaScript.'],
   ['Which database do you use?', 'MySQL for relational database practice and application data storage.'],
   ['What kind of applications interest you?', 'Full-stack applications with Java backends, REST APIs, database integration and responsive frontend interfaces.'],
   ['How can I contact you?', 'Use contact.sh to find my email, LinkedIn and GitHub links.']
@@ -167,16 +175,7 @@ const files = {
     '    }',
     '}'] },
   'skills.json': { cmd: 'cat skills.json', html: skillsHTML, n: Object.values(skillGroups).flat().length },
-  'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', intro: projectHTML, lines: [
-    '<s>// Projects</s>',
-    '<s>// Campus skill-exchange platform. Solo project.</s>',
-    '<s>// Students discover each other and swap skills.</s>',
-    '<b>class</b> <u>SkillSwapCampusConnect</u> {',
-    '    auth     = <em>"Spring Security + JWT"</em>;',
-    '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
-    '    database = <em>"MySQL + JDBC"</em>;',
-    '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
-    '}'] },
+  'Projects.java': { cmd: 'mvn spring-boot:run', html: projectHTML, n: 1 },
   'journey.log': { cmd: 'git log --graph journey', html: gitHTML, n: journey.length },
   'activity.monitor': { cmd: './activity.monitor', html: monitorHTML, n: activity.length },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
@@ -578,6 +577,7 @@ function renderFile(name, mobileSection) {
   $('code').innerHTML = f.html ? f.html() : f.lines.map((l, i) =>
     `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
   if (f.intro) $('code').insertAdjacentHTML('afterbegin', f.intro());
+  if (activeMobileSection === 'certifications') showTab('cert');
   editorScroll.scrollTop = scrollPositions[name] || 0;
   tick();
   $('extra').innerHTML = ''; $('term').innerHTML = '';
