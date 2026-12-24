@@ -82,6 +82,33 @@ function yearLabel(date) {
   if (/\d{4}-\d{2}/.test(date)) return match[1] + '–' + String(Number(match[1]) + 1).slice(-2);
   return match[1];
 }
+const leadership = [
+  ['Documentation Team Head', 'NSS SIGCE', '2025–26'],
+  ['Documentation Head', 'Kalasangam Club, SIGCE', ''],
+  ['Cultural Fest IGNITE Core', 'SIGCE', '2025–2027'],
+  ['Member, Computer Department Media Team', 'SIGCE', ''],
+  ['3rd Place, elocution', 'Mic & Metaphor', 'August 2025']
+];
+function overviewHTML() {
+  const roles = leadership.map(([role, org, when]) =>
+    `<article class="pcard"><h3>${esc(role)}</h3><p>${esc(org)}${when ? '<br>' + esc(when) : ''}</p></article>`).join('');
+  const certs = journey.filter(c => c.tag === 'certification').map(c => {
+    const info = Object.fromEntries(c.more);
+    const done = info.completed || info.issued || c.date;
+    return `<article class="pcard cert"><h3>${esc(c.title)}</h3><p>${esc(info.provider)}<br>Completed: ${esc(done)}</p>` +
+      c.proofs.map(p => `<button class="proof-open" type="button" data-proof="${esc(p.file)}" data-proof-type="${esc(p.type)}" data-proof-title="${esc(p.label)}">View certificate</button>`).join('') + '</article>';
+  }).join('');
+  return `<h2 class="shead">Leadership and activities</h2><div class="pgrid">${roles}</div>` +
+    `<h2 class="shead tag-certification">Certifications</h2><div class="pgrid">${certs}</div><h2 class="shead">Timeline</h2>`;
+}
+function projectHTML() {
+  return `<article class="pcard project"><h2>SkillSwap Campus Connect</h2><p class="meta">Solo full-stack project</p>
+<h3>Problem and purpose</h3><p>Students may want to learn what a classmate can teach. SkillSwap lets them find each other on campus and exchange skills without money.</p>
+<h3>My contribution</h3><p>I built it on my own: a layered Spring Boot backend, REST APIs, MySQL persistence through JDBC, and the web pages that use them.</p>
+<h3>What it does</h3><ul><li>Registration and login, secured with Spring Security and JWT</li><li>Student profiles with skill discovery</li><li>Sending and managing skill-swap requests</li></ul>
+<ul class="chips">${['Java','Spring Boot','Spring Security','JWT','REST APIs','JDBC','MySQL','HTML','CSS','JavaScript','Maven'].map(t => `<li>${t}</li>`).join('')}</ul>
+<div class="plinks"><a href="https://github.com/Nidhi194/SkillSwap-CampusConnect" target="_blank" rel="noopener">GitHub repository ↗</a><a href="https://github.com/Nidhi-Nikam/SkillSwap-CampusConnect-v2" target="_blank" rel="noopener">Version 2 repository ↗</a></div></article>`;
+}
 function gitHTML() {
   let lastYear = '';
   const items = journey.map((c, i) => {
@@ -99,7 +126,7 @@ function gitHTML() {
       (c.proofs ? `<div class="proof-actions">${c.proofs.map(proof => `<button class="proof-open" type="button" data-proof="${esc(proof.file)}" data-proof-type="${esc(proof.type)}" data-proof-title="${esc(proof.label)}">${esc(proof.label)} ↗</button>`).join('')}</div>` : '') +
       `</div></div></div></div>`;
   }).join('');
-  return '<div class="git">' + items + '</div>';
+  return overviewHTML() + '<div class="git">' + items + '</div>';
 }
 function monitorHTML() {
   const categories = ['learning', 'exploring', 'practicing', 'academic', 'specialization', 'availability'];
@@ -140,7 +167,7 @@ const files = {
     '    }',
     '}'] },
   'skills.json': { cmd: 'cat skills.json', html: skillsHTML, n: Object.values(skillGroups).flat().length },
-  'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
+  'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', intro: projectHTML, lines: [
     '<s>// Projects</s>',
     '<s>// Campus skill-exchange platform. Solo project.</s>',
     '<s>// Students discover each other and swap skills.</s>',
@@ -213,14 +240,6 @@ function run(type) {
   } else {
     const box = add('div', 'links');
     link(box, 'View code', 'https://github.com/Nidhi194/SkillSwap-CampusConnect');
-    const shots = add('div', 'shots');
-    // add skillswap1.png, skillswap2.png, skillswap3.png to show screenshots
-    [1, 2, 3].forEach(n => {
-      const img = add('img', '', shots);
-      img.alt = 'SkillSwap screenshot ' + n; img.tabIndex = 0;
-      img.onerror = () => img.remove();
-      img.src = `skillswap${n}.png`;
-    });
     log('SkillSwap ready.');
   }
 }
@@ -558,6 +577,7 @@ function renderFile(name, mobileSection) {
   });
   $('code').innerHTML = f.html ? f.html() : f.lines.map((l, i) =>
     `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
+  if (f.intro) $('code').insertAdjacentHTML('afterbegin', f.intro());
   editorScroll.scrollTop = scrollPositions[name] || 0;
   tick();
   $('extra').innerHTML = ''; $('term').innerHTML = '';
@@ -572,7 +592,12 @@ function renderFile(name, mobileSection) {
     }
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
-      if (activeFile === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
+      if (activeFile !== name) return;
+      const box = add('div', 'links');
+      link(box, 'View resume', 'resume.pdf');
+      box.lastChild.target = '_blank';
+      link(box, 'Download resume', 'resume.pdf');
+      box.lastChild.download = 'resume.pdf';
     }).catch(() => { if (activeFile === name) log('Resume coming soon.'); });
     timer = null;
   };
