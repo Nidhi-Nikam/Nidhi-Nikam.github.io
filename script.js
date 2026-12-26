@@ -1,3 +1,39 @@
+
+/* Lightweight seasonal interaction layer */
+(function(){
+  const canvas=document.getElementById('snowCanvas');
+  const toggle=document.getElementById('winterToggle');
+  const tree=document.getElementById('winterTree');
+  if(!canvas||!toggle||!tree)return;
+  const ctx=canvas.getContext('2d');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let flakes=[],raf=0,last=0,enabled=!reduced;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  function resize(){
+    canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
+    canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.min(54,Math.floor(innerWidth/22));
+    flakes=Array.from({length:count},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*1.8,v:.25+Math.random()*.65,drift:(Math.random()-.5)*.35,a:.25+Math.random()*.45}));
+  }
+  function draw(t){
+    raf=0;if(!enabled||document.hidden)return;
+    if(t-last<28){raf=requestAnimationFrame(draw);return}last=t;
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const f of flakes){f.y+=f.v;f.x+=f.drift+Math.sin((t/1600)+f.y/90)*.12;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}if(f.x< -5)f.x=innerWidth+5;if(f.x>innerWidth+5)f.x=-5;ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='#edf4f0';ctx.fill()}
+    ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
+  }
+  function start(){if(enabled&&!reduced&&!document.hidden&&!raf)raf=requestAnimationFrame(draw)}
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
+  function setEnabled(value){enabled=value;document.body.classList.toggle('winter-off',!enabled);toggle.setAttribute('aria-pressed',String(enabled));toggle.innerHTML=enabled?'✦ <span>Winter mode</span>':'✧ <span>Winter mode off</span>';if(enabled)start();else stop()}
+  toggle.addEventListener('click',()=>setEnabled(!enabled));
+  function burst(x,y){if(!enabled)return;for(let i=0;i<9;i++){const s=document.createElement('span');s.className='winter-burst';s.textContent=i%3?'✧':'❄';s.style.left=(x+(Math.random()-.5)*55)+'px';s.style.top=(y+(Math.random()-.5)*25)+'px';s.style.animationDelay=(Math.random()*.16)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+  tree.addEventListener('click',e=>{const r=tree.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)});
+  window.addEventListener('resize',()=>{resize();stop();start()},{passive:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+  resize();setEnabled(enabled);
+})();
+
 // ---- EASY TO UPDATE DATA ----
 // Journey: newest first. Add a commit by adding one object here.
 const journey = [
@@ -37,7 +73,7 @@ const activity = [
   ['Primary Focus', 'Java Full Stack Development'],
   ['Backend', 'Java, Spring Boot and REST APIs'],
   ['Database', 'MySQL and JDBC'],
-  ['Frontend', 'JavaScript, HTML and CSS'],
+  ['Frontend', 'React, JavaScript, HTML and CSS'],
   ['Tools', 'Git, GitHub and Maven'],
   ['Availability', 'Open to Java Developer Internships', true]
 ];
@@ -53,6 +89,7 @@ const skillDetails = {
   'HTML': 'Markup language used to structure web pages.',
   'CSS': 'Stylesheet language used to build responsive web layouts.',
   'JavaScript': 'Programming language used to add client-side interactions.',
+  'React': 'JavaScript library used to build component-based user interfaces.',
   'MySQL': 'Relational database used to store, manage and query application data.',
   'Git': 'Version control system used to track code changes.',
   'GitHub': 'Platform used to host repositories and collaborate on software.',
@@ -61,7 +98,7 @@ const skillDetails = {
 };
 const skillGroups = {
   backend: ['Java', 'Spring Boot', 'Spring Security', 'JDBC'],
-  frontend: ['HTML', 'CSS', 'JavaScript'],
+  frontend: ['HTML', 'CSS', 'JavaScript', 'React'],
   database: ['MySQL'],
   tools: ['Git', 'GitHub', 'Maven', 'VS Code']
 };
@@ -81,42 +118,6 @@ function yearLabel(date) {
   if (/\d{4}-\d{2}/.test(date)) return match[1] + '–' + String(Number(match[1]) + 1).slice(-2);
   return match[1];
 }
-const leadership = [
-  ['Documentation Team Head', 'NSS SIGCE', '2025–26'],
-  ['Documentation Head', 'Kalasangam Club, SIGCE', ''],
-  ['Cultural Fest IGNITE Core', 'SIGCE', '2025–2027'],
-  ['Member, Computer Department Media Team', 'SIGCE', ''],
-  ['3rd Place, elocution', 'Mic & Metaphor', 'August 2025']
-];
-function overviewHTML() {
-  const roles = leadership.map(([role, org, when]) =>
-    `<li><h3>${esc(role)}</h3><p>${esc(org)}${when ? ' · ' + esc(when) : ''}</p></li>`).join('');
-  const certs = journey.filter(c => c.tag === 'certification').map(c => {
-    const info = Object.fromEntries(c.more);
-    const done = info.completed || info.issued || c.date;
-    return `<article class="cert"><div><h3>${esc(c.title)}</h3><p>${esc(info.provider)}<br>Completed: ${esc(done)}</p></div>` +
-      c.proofs.map(p => `<button class="proof-open" type="button" data-proof="${esc(p.file)}" data-proof-type="${esc(p.type)}" data-proof-title="${esc(p.label)}">View certificate</button>`).join('') + '</article>';
-  }).join('');
-  const tabs = [['lead', 'Leadership'], ['cert', 'Certifications'], ['log', 'Timeline']].map(([id, label], i) =>
-    `<button type="button" data-xtab="${id}" aria-pressed="${!i}">${label}</button>`).join('');
-  return `<div class="xtabs tag-certification">${tabs}</div><ol class="rail" data-xpanel="lead">${roles}</ol><div class="certs" data-xpanel="cert" hidden>${certs}</div>`;
-}
-function showTab(id) {
-  document.querySelectorAll('[data-xtab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.xtab === id)));
-  document.querySelectorAll('[data-xpanel]').forEach(p => { p.hidden = p.dataset.xpanel !== id; });
-}
-document.addEventListener('click', e => {
-  const tab = e.target.closest('[data-xtab]');
-  if (tab) showTab(tab.dataset.xtab);
-});
-function projectHTML() {
-  return `<article class="pcard project"><header><div><h2>SkillSwap Campus Connect</h2><p class="meta">Solo full-stack project</p></div>
-<div class="plinks"><a href="https://github.com/Nidhi-Nikam/SkillSwap-CampusConnect-v2" target="_blank" rel="noopener">GitHub repository ↗</a></div></header>
-<div class="cols"><div><h3>Purpose</h3><p>Helps campus students find each other and exchange skills without money.</p></div>
-<div><h3>My contribution</h3><p>Built solo: layered Spring Boot backend, REST APIs, MySQL via JDBC and web pages.</p></div>
-<div><h3>Features</h3><p>JWT login with Spring Security, profiles, skill discovery, swap requests.</p></div></div>
-<ul class="chips">${['Java','Spring Boot','Spring Security','JWT','REST APIs','JDBC','MySQL','HTML','CSS','JavaScript','Maven'].map(t => `<li>${t}</li>`).join('')}</ul></article>`;
-}
 function gitHTML() {
   let lastYear = '';
   const items = journey.map((c, i) => {
@@ -134,7 +135,7 @@ function gitHTML() {
       (c.proofs ? `<div class="proof-actions">${c.proofs.map(proof => `<button class="proof-open" type="button" data-proof="${esc(proof.file)}" data-proof-type="${esc(proof.type)}" data-proof-title="${esc(proof.label)}">${esc(proof.label)} ↗</button>`).join('')}</div>` : '') +
       `</div></div></div></div>`;
   }).join('');
-  return overviewHTML() + '<div class="git" data-xpanel="log" hidden>' + items + '</div>';
+  return '<div class="git">' + items + '</div>';
 }
 function monitorHTML() {
   const categories = ['learning', 'exploring', 'practicing', 'academic', 'specialization', 'availability'];
@@ -146,7 +147,7 @@ const faqItems = [
   ['What are you studying?', 'I am pursuing B.E. in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
   ['What developer role are you targeting?', 'Java Full Stack Developer internships, with strong interest in backend development.'],
   ['Which Java technologies are you working with?', 'Java, Spring Boot, Spring Security, JDBC and Maven.'],
-  ['What frontend technologies do you know?', 'HTML, CSS and JavaScript.'],
+  ['What frontend technologies do you know?', 'HTML, CSS, JavaScript and React.'],
   ['Which database do you use?', 'MySQL for relational database practice and application data storage.'],
   ['What kind of applications interest you?', 'Full-stack applications with Java backends, REST APIs, database integration and responsive frontend interfaces.'],
   ['How can I contact you?', 'Use contact.sh to find my email, LinkedIn and GitHub links.']
@@ -175,7 +176,16 @@ const files = {
     '    }',
     '}'] },
   'skills.json': { cmd: 'cat skills.json', html: skillsHTML, n: Object.values(skillGroups).flat().length },
-  'Projects.java': { cmd: 'mvn spring-boot:run', html: projectHTML, n: 1 },
+  'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
+    '<s>// Projects</s>',
+    '<s>// Campus skill-exchange platform. Solo project.</s>',
+    '<s>// Students discover each other and swap skills.</s>',
+    '<b>class</b> <u>SkillSwapCampusConnect</u> {',
+    '    auth     = <em>"Spring Security + JWT"</em>;',
+    '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
+    '    database = <em>"MySQL + JDBC"</em>;',
+    '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
+    '}'] },
   'journey.log': { cmd: 'git log --graph journey', html: gitHTML, n: journey.length },
   'activity.monitor': { cmd: './activity.monitor', html: monitorHTML, n: activity.length },
   'resume.pdf': { cmd: 'open resume.pdf', resume: true, lines: [
@@ -239,6 +249,14 @@ function run(type) {
   } else {
     const box = add('div', 'links');
     link(box, 'View code', 'https://github.com/Nidhi194/SkillSwap-CampusConnect');
+    const shots = add('div', 'shots');
+    // add skillswap1.png, skillswap2.png, skillswap3.png to show screenshots
+    [1, 2, 3].forEach(n => {
+      const img = add('img', '', shots);
+      img.alt = 'SkillSwap screenshot ' + n; img.tabIndex = 0;
+      img.onerror = () => img.remove();
+      img.src = `skillswap${n}.png`;
+    });
     log('SkillSwap ready.');
   }
 }
@@ -576,8 +594,6 @@ function renderFile(name, mobileSection) {
   });
   $('code').innerHTML = f.html ? f.html() : f.lines.map((l, i) =>
     `<div class="line" style="animation-delay:${i * .25}s"><i>${i + 1}</i><span>${l || ' '}</span></div>`).join('');
-  if (f.intro) $('code').insertAdjacentHTML('afterbegin', f.intro());
-  if (activeMobileSection === 'certifications') showTab('cert');
   editorScroll.scrollTop = scrollPositions[name] || 0;
   tick();
   $('extra').innerHTML = ''; $('term').innerHTML = '';
@@ -592,12 +608,7 @@ function renderFile(name, mobileSection) {
     }
     if (f.resume) fetch('resume.pdf', { method: 'HEAD' }).then(r => {
       if (!r.ok) throw 0;
-      if (activeFile !== name) return;
-      const box = add('div', 'links');
-      link(box, 'View resume', 'resume.pdf');
-      box.lastChild.target = '_blank';
-      link(box, 'Download resume', 'resume.pdf');
-      box.lastChild.download = 'resume.pdf';
+      if (activeFile === name) link(add('div', 'links'), 'Download resume', 'resume.pdf');
     }).catch(() => { if (activeFile === name) log('Resume coming soon.'); });
     timer = null;
   };
