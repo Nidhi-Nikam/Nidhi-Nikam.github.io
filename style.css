@@ -570,3 +570,12 @@ body.winter-off .winter-lights,body.winter-off #snowCanvas,body.winter-off .wint
 body.winter-off .winter-toggle{opacity:.72}
 @media(max-width:767px){.winter-tree{right:7px;top:28px;transform:scale(.78);transform-origin:top right}.winter-toggle{right:9px;bottom:48px}.winter-toggle span{display:none}.winter-lights span{width:5px;height:8px}}
 @media(prefers-reduced-motion:reduce){.winter-lights span,.winter-tree,.tree-star{animation:none!important}.winter-burst{display:none}}
+
+/* keep profile buttons visible on short desktop screens */
+@media(min-width:1025px){aside{overflow-y:auto}aside img{width:min(220px,26vh);height:min(220px,26vh)}}
+/* tree sits in header, clear of controls */
+.winter-tree{top:2px;right:auto;left:10px;transform:scale(.46);transform-origin:top left}
+.winter-tree{animation:none}
+@media(max-width:767px){.winter-tree{top:6px;left:auto;right:64px;transform:scale(.46);transform-origin:top right}}
+/* compact profile so both buttons fit on laptop screens */
+@media(min-width:1025px){aside{padding:12px 20px}aside img{width:min(200px,18vh);height:min(200px,18vh)}aside h1{margin:8px 0 4px}aside p{margin:4px 0;line-height:1.4;font-size:14px}aside .profile-actions{display:flex;flex:none;gap:8px;margin-top:8px;width:100%;justify-content:center}}

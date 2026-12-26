@@ -37,6 +37,8 @@
 // ---- EASY TO UPDATE DATA ----
 // Journey: newest first. Add a commit by adding one object here.
 const journey = [
+  { date: '2026', tag: 'academic', title: 'Semester V Result', desc: 'B.Tech Computer Engineering | SGPA: 7.96',
+    more: [['exam', 'Semester V'], ['result', 'SGPA 7.96']] },
   { date: 'Aug–Sep 2026', tag: 'certification', title: 'NPTEL Elite — Software Conceptual Design', desc: 'IIT Bombay | Score: 72%',
     more: [['provider', 'NPTEL / IIT Bombay'], ['course', 'Software Conceptual Design'], ['result', 'Elite certificate · 72%'], ['duration', '4 weeks · Aug–Sep 2026']],
     proofs: [{ label: 'View NPTEL certificate', file: 'proofs/nptel-software-conceptual-design-public.png', type: 'image' }] },
@@ -57,16 +59,16 @@ const journey = [
     more: [['role', 'Documentation Head'], ['club', 'Kalasangam Club'], ['when', '2025-26']] },
   { date: 'Aug 2025',  tag: 'award', title: '3rd place, elocution', desc: 'Mic & Metaphor elocution',
     more: [['result', '3rd place'], ['event', 'Mic & Metaphor elocution'], ['when', 'Aug 2025']] },
-  { date: '09 Jul 2025', tag: 'academic', title: 'Mumbai University — Semester II Result', desc: 'B.E. Computer Engineering | SGPA: 7.34',
+  { date: '09 Jul 2025', tag: 'academic', title: 'Mumbai University — Semester II Result', desc: 'B.Tech Computer Engineering | SGPA: 7.34',
     more: [['university', 'University of Mumbai'], ['exam', 'Semester II · Summer 2025'], ['result', 'SGPA 7.34 · CGPA 7.64 · 68.27%'], ['note', 'Public preview hides student identifiers']],
     proofs: [{ label: 'View Semester II grade card', file: 'proofs/mumbai-university-semester-2-redacted.pdf', type: 'pdf' }] },
-  { date: '27 Mar 2025', tag: 'academic', title: 'Mumbai University — Semester I Result', desc: 'B.E. Computer Engineering | SGPA: 7.93',
+  { date: '27 Mar 2025', tag: 'academic', title: 'Mumbai University — Semester I Result', desc: 'B.Tech Computer Engineering | SGPA: 7.93',
     more: [['university', 'University of Mumbai'], ['exam', 'Semester I · Winter 2024'], ['result', 'SGPA 7.93 · 72.50%'], ['note', 'Public preview hides student identifiers']],
     proofs: [{ label: 'View Semester I grade card', file: 'proofs/mumbai-university-semester-1-redacted.pdf', type: 'pdf' }] },
   { date: 'Jun 2025',  tag: 'learn', title: 'Started Full Stack Java training', desc: 'RKDEMY',
     more: [['course', 'Full Stack Java'], ['at', 'RKDEMY'], ['when', 'Jun 2025']] },
-  { date: '2024',      tag: 'init',  title: 'Started B.E. Computer Engineering', desc: 'SIGCE, Navi Mumbai',
-    more: [['degree', 'B.E. Computer Engineering'], ['honours', 'Data Science'], ['college', 'SIGCE, Ghansoli, Navi Mumbai'], ['when', '2024']] }
+  { date: '2024',      tag: 'init',  title: 'Started B.Tech Computer Engineering', desc: 'SIGCE, Navi Mumbai',
+    more: [['degree', 'B.Tech Computer Engineering'], ['honours', 'Data Science'], ['college', 'SIGCE, Ghansoli, Navi Mumbai'], ['when', '2024']] }
 ];
 // Activity monitor: [label, value, show blinking dot?]
 const activity = [
@@ -144,7 +146,7 @@ function monitorHTML() {
     '<div class="mfoot">last refreshed <span id="mtime"></span></div></div>';
 }
 const faqItems = [
-  ['What are you studying?', 'I am pursuing B.E. in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
+  ['What are you studying?', 'I am pursuing a B.Tech in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
   ['What developer role are you targeting?', 'Java Full Stack Developer internships, with strong interest in backend development.'],
   ['Which Java technologies are you working with?', 'Java, Spring Boot, Spring Security, JDBC and Maven.'],
   ['What frontend technologies do you know?', 'HTML, CSS, JavaScript and React.'],
@@ -167,7 +169,7 @@ const files = {
     '<b>public class</b> <u>Nidhi</u> {',
     '    String role = <em>"Java Full Stack Developer"</em>;',
     '    String college = <em>"Smt. Indira Gandhi College of Engineering (SIGCE), Ghansoli, Navi Mumbai"</em>;',
-    '    String degree = <em>"B.E. Computer Engineering"</em>;',
+    '    String degree = <em>"B.Tech Computer Engineering"</em>;',
     '    String focus = <em>"Backend development and full-stack applications"</em>;',
     '    String[] hobbies = {<em>"dance"</em>, <em>"reading"</em>, <em>"photography"</em>};',
     '',
@@ -248,7 +250,7 @@ function run(type) {
     log('Choose a way to reach me.');
   } else {
     const box = add('div', 'links');
-    link(box, 'View code', 'https://github.com/Nidhi194/SkillSwap-CampusConnect');
+    link(box, 'View code', 'https://github.com/Nidhi-Nikam/SkillSwap-CampusConnect-v2');
     const shots = add('div', 'shots');
     // add skillswap1.png, skillswap2.png, skillswap3.png to show screenshots
     [1, 2, 3].forEach(n => {
@@ -601,7 +603,8 @@ function renderFile(name, mobileSection) {
     if (activeFile !== name) return;
     log('$ ' + f.cmd, 'cmd');
     if (f.out) log(f.out);
-    if (f.run) {
+    if (f.run === 'shots') run(f.run);
+    else if (f.run) {
       const b = add('button', 'run');
       b.textContent = '▶ Run';
       b.onclick = () => run(f.run);
