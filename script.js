@@ -37,12 +37,12 @@ const journey = [
 ];
 // Activity monitor: [label, value, show blinking dot?]
 const activity = [
-  ['Primary Focus', 'Java Full Stack Development'],
-  ['Backend', 'Java, Spring Boot and REST APIs'],
-  ['Database', 'MySQL and JDBC'],
-  ['Frontend', 'React, JavaScript, HTML and CSS'],
-  ['Tools', 'Git, GitHub and Maven'],
-  ['Availability', 'Open to Java Developer Internships', true]
+  ['Current Direction', 'Software, databases and data analytics'],
+  ['Database', 'MySQL, SQL and relational database concepts'],
+  ['Frontend', 'HTML, CSS, JavaScript and React (improving)'],
+  ['Programming', 'Java fundamentals and application development'],
+  ['Tools', 'Git, GitHub, VS Code and MySQL Workbench'],
+  ['Availability', 'Open to internships and student opportunities', true]
 ];
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Decorative portfolio commit identifier; not a real Git commit hash.
@@ -56,7 +56,7 @@ const skillDetails = {
   'HTML': 'Markup language used to structure web pages.',
   'CSS': 'Stylesheet language used to build responsive web layouts.',
   'JavaScript': 'Programming language used to add client-side interactions.',
-  'React': 'JavaScript library used to build component-based user interfaces.',
+  'React': 'JavaScript library used to build component-based user interfaces. Currently improving practical skills.' ,
   'MySQL': 'Relational database used to store, manage and query application data.',
   'Git': 'Version control system used to track code changes.',
   'GitHub': 'Platform used to host repositories and collaborate on software.',
@@ -64,11 +64,14 @@ const skillDetails = {
   'VS Code': 'Code editor used for development.'
 };
 const skillGroups = {
-  backend: ['Java', 'Spring Boot', 'Spring Security', 'JDBC'],
-  frontend: ['HTML', 'CSS', 'JavaScript', 'React'],
-  database: ['MySQL'],
-  tools: ['Git', 'GitHub', 'Maven', 'VS Code']
+  programming: ['Java'],
+  frontend: ['HTML', 'CSS', 'JavaScript', 'React (improving)'],
+  database: ['MySQL', 'SQL'],
+  tools: ['Git', 'GitHub', 'VS Code', 'MySQL Workbench']
 };
+skillDetails['React (improving)'] = 'Currently improving React through hands-on practice; not presented as an advanced skill.';
+skillDetails['SQL'] = 'Query language used to work with relational databases.';
+skillDetails['MySQL Workbench'] = 'Visual tool used to work with MySQL databases.';
 function skillsHTML() {
   const rows = Object.entries(skillGroups).map(([group, skills], index) =>
     `<div class="jsonline"><i>${index + 2}</i><span><span class="jsonkey">"${group}"</span>: [` +
@@ -108,15 +111,16 @@ function monitorHTML() {
   const categories = ['learning', 'exploring', 'practicing', 'academic', 'specialization', 'availability'];
   return '<div class="mon"><div class="monh"><span class="dot"></span><span>NIDHI OS | ACTIVITY MONITOR v1.0</span><span class="monprompt">nidhi@workspace:~$ ./activity.monitor</span></div>' +
     activity.map(([k, v, d], i) => `<div class="mrow m-${categories[i] || 'default'}"><u>${esc(k)}</u><span class="mlead"></span>${d ? '<span class="dot"></span>' : ''}<em>${esc(v)}</em></div>`).join('') +
+    '<div class="learning-panel"><strong>Currently Learning</strong><span>React · SQL · Data Analytics</span><small>React skills currently improving; other topics represent active learning interests.</small></div>' +
     '<div class="mfoot">last refreshed <span id="mtime"></span></div></div>';
 }
 const faqItems = [
   ['What are you studying?', 'I am pursuing a B.Tech in Computer Engineering at Smt. Indira Gandhi College of Engineering, Ghansoli.'],
-  ['What developer role are you targeting?', 'Java Full Stack Developer internships, with strong interest in backend development.'],
-  ['Which Java technologies are you working with?', 'Java, Spring Boot, Spring Security, JDBC and Maven.'],
-  ['What frontend technologies do you know?', 'HTML, CSS, JavaScript and React.'],
-  ['Which database do you use?', 'MySQL for relational database practice and application data storage.'],
-  ['What kind of applications interest you?', 'Full-stack applications with Java backends, REST APIs, database integration and responsive frontend interfaces.'],
+  ['What opportunities are you looking for?', 'Internships and student opportunities related to databases, SQL, data analytics or frontend development.'],
+  ['What are your current areas of interest?', 'Databases, SQL, data analytics and software development.'],
+  ['What frontend technologies do you know?', 'HTML, CSS and JavaScript; currently improving React skills.'],
+  ['Which database tools do you use?', 'MySQL and MySQL Workbench.'],
+  ['What are you currently learning?', 'Improving React and building stronger practical skills across databases, SQL and data analytics.'],
   ['How can I contact you?', 'Use contact.sh to find my email, LinkedIn and GitHub links.']
 ];
 
@@ -132,10 +136,11 @@ let booting = false, skipBoot = () => {};
 const files = {
   'Nidhi.java': { cmd: 'java Nidhi', out: 'Hello, recruiter!', lines: [
     '<b>public class</b> <u>Nidhi</u> {',
-    '    String role = <em>"Java Full Stack Developer"</em>;',
+    '    String headline = <em>"Computer Engineering Student"</em>;',
     '    String college = <em>"Smt. Indira Gandhi College of Engineering (SIGCE), Ghansoli, Navi Mumbai"</em>;',
     '    String degree = <em>"B.Tech Computer Engineering"</em>;',
-    '    String focus = <em>"Backend development and full-stack applications"</em>;',
+    '    String interests = <em>"Software, databases and data analytics"</em>;',
+    '    String availability = <em>"Internships and student opportunities"</em>;',
     '    String[] hobbies = {<em>"dance"</em>, <em>"reading"</em>, <em>"photography"</em>};',
     '',
     '    <b>boolean</b> openToInternship() {',
@@ -143,12 +148,14 @@ const files = {
     '    }',
     '}'] },
   'skills.json': { cmd: 'cat skills.json', html: skillsHTML, n: Object.values(skillGroups).flat().length },
-  'Projects.java': { cmd: 'mvn spring-boot:run', run: 'shots', lines: [
-    '<s>// Projects</s>',
-    '<s>// Campus skill-exchange platform. Solo project.</s>',
-    '<s>// Students discover each other and swap skills.</s>',
+  'Projects.java': { cmd: 'github repos --user Nidhi-Nikam', run: 'shots', lines: [
+    '<s>// Selected work and public repositories</s>',
+    '<s>// Project details sync from public GitHub repositories.</s>',
+    '<s>// Portfolio keeps existing editor-style layout.</s>',
     '<b>class</b> <u>SkillSwapCampusConnect</u> {',
+    '    status   = <em>"Academic project"</em>;',
     '    auth     = <em>"Spring Security + JWT"</em>;',
+    '    frontend = <em>"HTML, CSS and JavaScript"</em>;',
     '    backend  = <em>"Spring Boot, REST APIs, layered"</em>;',
     '    database = <em>"MySQL + JDBC"</em>;',
     '    features = [<em>"profiles"</em>, <em>"discovery"</em>, <em>"swap requests"</em>];',
@@ -159,7 +166,7 @@ const files = {
     '<s>// Resume</s>'] },
   'contact.sh': { cmd: './contact.sh', run: 'links', lines: [
     '<s>#!/bin/bash</s>',
-    '<b>echo</b> <em>"Open to internships. Say hi."</em>',
+    '<b>echo</b> <em>"Open to internships and student opportunities."</em>',
     '<s># press Run</s>'] },
   'FAQ.md': { cmd: 'cat FAQ.md', html: faqHTML, n: faqItems.length }
 };
@@ -214,17 +221,25 @@ function run(type) {
       .then(() => log('Email copied.'), () => log(EMAIL));
     log('Choose a way to reach me.');
   } else {
-    const box = add('div', 'links');
-    link(box, 'View code', 'https://github.com/Nidhi-Nikam/SkillSwap-CampusConnect-v2');
-    const shots = add('div', 'shots');
-    // add skillswap1.png, skillswap2.png, skillswap3.png to show screenshots
-    [1, 2, 3].forEach(n => {
-      const img = add('img', '', shots);
-      img.alt = 'SkillSwap screenshot ' + n; img.tabIndex = 0;
-      img.onerror = () => img.remove();
-      img.src = `skillswap${n}.png`;
-    });
-    log('SkillSwap ready.');
+    const box = add('div', 'github-repos');
+    const heading = add('p', 'repo-heading', box); heading.textContent = 'PUBLIC REPOSITORIES · github.com/Nidhi-Nikam';
+    const state = add('p', 'repo-state', box); state.textContent = 'Loading public repositories…';
+    fetch('https://api.github.com/users/Nidhi-Nikam/repos?sort=updated&per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(response => { if (!response.ok) throw new Error('GitHub API unavailable'); return response.json(); })
+      .then(repos => {
+        if (activeFile !== 'Projects.java') return;
+        state.remove();
+        const publicRepos = repos.filter(repo => !repo.fork && !repo.archived).sort((a,b) => new Date(b.updated_at)-new Date(a.updated_at));
+        if (!publicRepos.length) { const empty = add('p', 'repo-state', box); empty.textContent = 'No public repositories found.'; return; }
+        publicRepos.forEach(repo => {
+          const card = add('article', 'repo-card', box);
+          const name = add('a', 'repo-name', card); name.href = repo.html_url; name.target = '_blank'; name.rel = 'noopener'; name.textContent = repo.name;
+          const desc = add('p', 'repo-description', card); desc.textContent = repo.description || 'Public repository by Nidhi Nikam.';
+          const meta = add('p', 'repo-meta', card); meta.textContent = [repo.language, `Updated ${new Date(repo.updated_at).toLocaleDateString('en-IN')}`, `★ ${repo.stargazers_count}`].filter(Boolean).join(' · ');
+        });
+      })
+      .catch(() => { if (activeFile === 'Projects.java') state.textContent = 'Could not load GitHub repositories. Visit github.com/Nidhi-Nikam to browse public work.'; });
+    log('Fetching public repositories from GitHub.');
   }
 }
 
