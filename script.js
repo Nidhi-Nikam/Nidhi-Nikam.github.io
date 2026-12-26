@@ -1,39 +1,4 @@
 
-/* Lightweight seasonal interaction layer */
-(function(){
-  const canvas=document.getElementById('snowCanvas');
-  const toggle=document.getElementById('winterToggle');
-  const tree=document.getElementById('winterTree');
-  if(!canvas||!toggle||!tree)return;
-  const ctx=canvas.getContext('2d');
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let flakes=[],raf=0,last=0,enabled=!reduced;
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  function resize(){
-    canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
-    canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const count=Math.min(54,Math.floor(innerWidth/22));
-    flakes=Array.from({length:count},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*1.8,v:.25+Math.random()*.65,drift:(Math.random()-.5)*.35,a:.25+Math.random()*.45}));
-  }
-  function draw(t){
-    raf=0;if(!enabled||document.hidden)return;
-    if(t-last<28){raf=requestAnimationFrame(draw);return}last=t;
-    ctx.clearRect(0,0,innerWidth,innerHeight);
-    for(const f of flakes){f.y+=f.v;f.x+=f.drift+Math.sin((t/1600)+f.y/90)*.12;if(f.y>innerHeight+5){f.y=-5;f.x=Math.random()*innerWidth}if(f.x< -5)f.x=innerWidth+5;if(f.x>innerWidth+5)f.x=-5;ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle='#edf4f0';ctx.fill()}
-    ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
-  }
-  function start(){if(enabled&&!reduced&&!document.hidden&&!raf)raf=requestAnimationFrame(draw)}
-  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
-  function setEnabled(value){enabled=value;document.body.classList.toggle('winter-off',!enabled);toggle.setAttribute('aria-pressed',String(enabled));toggle.innerHTML=enabled?'✦ <span>Winter mode</span>':'✧ <span>Winter mode off</span>';if(enabled)start();else stop()}
-  toggle.addEventListener('click',()=>setEnabled(!enabled));
-  function burst(x,y){if(!enabled)return;for(let i=0;i<9;i++){const s=document.createElement('span');s.className='winter-burst';s.textContent=i%3?'✧':'❄';s.style.left=(x+(Math.random()-.5)*55)+'px';s.style.top=(y+(Math.random()-.5)*25)+'px';s.style.animationDelay=(Math.random()*.16)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),1400)}}
-  tree.addEventListener('click',e=>{const r=tree.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)});
-  window.addEventListener('resize',()=>{resize();stop();start()},{passive:true});
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-  resize();setEnabled(enabled);
-})();
-
 // ---- EASY TO UPDATE DATA ----
 // Journey: newest first. Add a commit by adding one object here.
 const journey = [
